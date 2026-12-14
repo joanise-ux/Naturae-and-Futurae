@@ -35,8 +35,28 @@
     missing_fields: 'Uzupełnij imię i nazwisko, adres e-mail i treść wiadomości.',
     bad_email: 'Adres e-mail wygląda na niepełny. Sprawdź go i wyślij ponownie.',
     too_long: 'Wiadomość jest za długa. Skróć ją do 5000 znaków.',
-    rate_limited: 'Z tego adresu przyszło już kilka wiadomości. Spróbuj ponownie za godzinę albo napisz na ' + MAIL + '.'
+    rate_limited: 'Z tego adresu przyszło już kilka wiadomości. Spróbuj ponownie za godzinę albo napisz na ' + MAIL + '.',
+    too_short: 'Napisz kilka zdań więcej — wiadomość jest zbyt krótka, żebyśmy mogli odpowiedzieć.',
+    spam: 'Wiadomość zawiera za dużo linków. Usuń je albo napisz bezpośrednio na ' + MAIL + '.',
+    disposable_email: 'Na adresy tymczasowe nie możemy odpisać. Podaj swój stały adres e-mail.',
+    too_fast: 'Formularz został wysłany zbyt szybko. Poczekaj chwilę i spróbuj ponownie.',
+    expired: 'Formularz wygasł. Odśwież stronę i wyślij wiadomość jeszcze raz.',
+    forbidden: 'Nie udało się wysłać wiadomości. Napisz na ' + MAIL + '.'
   };
+
+  /* Token z serwera: bez niego kontakt.php odrzuca wysyłkę. Boty, które
+     wysyłają formularz z pominięciem strony, go nie mają. */
+  var tokenInput = document.createElement('input');
+  tokenInput.type = 'hidden';
+  tokenInput.name = 'token';
+  form.appendChild(tokenInput);
+  function loadToken() {
+    return fetch(form.action + '?token=1', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (res) { return res.json(); })
+      .then(function (data) { tokenInput.value = data.token || ''; })
+      .catch(function () {});
+  }
+  var tokenReady = loadToken();
 
   function showStatus(kind, text) {
     status.className = 'form__status form__status--' + kind;
@@ -79,11 +99,14 @@
     button.disabled = true;
     button.textContent = 'Wysyłanie…';
 
-    fetch(form.action, {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: new FormData(form)
-    })
+    (tokenInput.value ? Promise.resolve() : tokenReady.then(function () { return tokenInput.value ? null : loadToken(); }))
+      .then(function () {
+        return fetch(form.action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(form)
+        });
+      })
       .then(function (res) {
         return res.json().then(function (data) { return { ok: res.ok, data: data }; });
       })
@@ -91,7 +114,9 @@
         if (result.ok && result.data.ok) {
           form.reset();
           showStatus('ok', THANKS);
+          tokenReady = loadToken();
         } else {
+          if (result.data.error === 'expired') tokenReady = loadToken();
           showStatus('error', MESSAGES[result.data.error] || 'Nie udało się wysłać wiadomości. Napisz na ' + MAIL + '.');
         }
       })

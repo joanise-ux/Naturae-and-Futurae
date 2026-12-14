@@ -11,3 +11,6 @@ screens/
 # i skonwertuj do .mp4/.webm.
 assets/wodospad.MOV
 assets/sekcja hero.mp4
+
+# Klucz formularza kontaktowego generowany na serwerze przez kontakt.php
+.kontakt-klucz.php
