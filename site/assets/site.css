@@ -221,11 +221,23 @@ ul, ol { padding: 0; list-style: none; }
   display: flex; flex-direction: column; gap: 14px;
 }
 .nf-rail a {
+  position: relative;
   display: block; width: 7px; height: 7px; border-radius: 50%;
   background: var(--muted); opacity: 0.45;
   transition: opacity 150ms var(--ease), background-color 150ms var(--ease), transform 150ms var(--ease);
 }
-.nf-rail a:hover { opacity: 1; }
+.nf-rail a:hover, .nf-rail a:focus-visible { opacity: 1; }
+/* Podpis kropki: pojawia się po najechaniu / fokusie, żeby kropki nie były „pustymi” linkami. */
+.nf-rail a span {
+  position: absolute; right: 18px; top: 50%; transform: translate(6px, -50%);
+  white-space: nowrap; padding: 5px 10px; border-radius: 4px;
+  background: var(--bg-raised); border: 1px solid var(--line); color: var(--text);
+  font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase;
+  opacity: 0; pointer-events: none;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+.nf-rail a:hover span, .nf-rail a:focus-visible span { opacity: 1; transform: translate(0, -50%); }
+.nf-rail a[aria-current="true"] span { font-size: calc(0.6875rem / 1.5); right: 12px; padding: 3px 7px; }
 .nf-rail a[aria-current="true"] { background: var(--accent); opacity: 1; transform: scale(1.5); }
 .nf-rail a[hidden], .nf-section[hidden] { display: none; }
 
@@ -241,12 +253,17 @@ ul, ol { padding: 0; list-style: none; }
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 0.7fr);
   gap: clamp(32px, 5vw, 72px);
 }
-.nf-about__figure { color: var(--accent); max-width: 300px; justify-self: center; }
+.nf-about__figure { color: var(--accent); width: 100%; max-width: 360px; justify-self: center; }
 .nf-about__figure svg { width: 100%; height: auto; }
 .nf-about__figure .thin { fill: none; stroke: currentColor; stroke-width: 1; opacity: 0.55; }
 .nf-about__figure .line { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .nf-about__figure .fill { fill: currentColor; opacity: 0.1; }
-.nf-about__figure text { fill: var(--muted); font: 500 10px var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; }
+.nf-about__figure .dot { fill: currentColor; }
+.nf-about__figure text { fill: var(--text); font: 500 11px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; }
+.nf-about__figure text.sub { fill: var(--muted); font-size: 9.5px; font-weight: 400; letter-spacing: 0.06em; text-transform: none; }
+.nf-about__figure figcaption {
+  margin-top: 14px; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+}
 .nf-about__text .label + .h-display { margin-top: 18px; }
 .nf-about__text .h-display + .prose { margin-top: 22px; color: var(--muted); }
 .nf-facts { display: grid; gap: 30px; padding-left: clamp(0px, 3vw, 40px); border-left: 1px solid var(--line); }
@@ -299,13 +316,16 @@ ul, ol { padding: 0; list-style: none; }
 .nf-mission__list { margin-top: 28px; border-top: 1px solid var(--line); }
 .nf-mission__list li { padding-block: 14px; border-bottom: 1px solid var(--line); }
 
-/* Zespół — karty z inicjałami (zdjęcia można dodać później) */
+/* Zespół — karty z ikoną roli (zdjęcia można dodać później) */
 .nf-team { list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .nf-person { padding: clamp(24px, 3vw, 32px); border: 1px solid var(--line); border-radius: 6px; background: var(--bg-raised); }
-.nf-person__initials {
+.nf-person__icon {
   display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%;
   border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
-  font-family: var(--font-display); font-size: 1.625rem; letter-spacing: 0.04em;
+}
+.nf-person__icon svg {
+  width: 36px; height: 36px; fill: none; stroke: currentColor;
+  stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round;
 }
 .nf-person__name { margin-top: 22px; font-family: var(--font-display); font-weight: 400; font-size: 1.375rem; }
 .nf-person__role { margin-top: 6px; font-size: 0.6875rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
@@ -487,7 +507,7 @@ ul, ol { padding: 0; list-style: none; }
   .nf-hero__media { inset: 0; width: 100%; object-position: 50% 50%; }
   .nf-nav__links a:not(.keep) { display: none; }
   .nf-about { grid-template-columns: 1fr; }
-  .nf-about__figure { max-width: 200px; justify-self: start; }
+  .nf-about__figure { max-width: 300px; justify-self: start; }
   .nf-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 28px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .nf-mission, .nf-contact, .nf-kamino { grid-template-columns: 1fr; }
   .nf-kamino__media { min-height: 220px; }
